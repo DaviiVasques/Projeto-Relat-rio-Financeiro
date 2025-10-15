@@ -1,0 +1,37 @@
+@model IEnumerable<ProjetoRelatorioFinanceiro.Models.Account>
+
+@{
+    ViewData["Title"] = "Contas";
+}
+
+<h1>Contas</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Criar Nova Conta</a>
+</p>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Número da Conta</th>
+            <th>Saldo</th>
+            <th>Data de Criação</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@Html.DisplayFor(modelItem => item.Name)</td>
+            <td>@Html.DisplayFor(modelItem => item.AccountNumber)</td>
+            <td>@Html.DisplayFor(modelItem => item.Balance)</td>
+            <td>@Html.DisplayFor(modelItem => item.CreatedAt)</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a> |
+                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Detalhes</a> |
+                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Deletar</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

@@ -1,0 +1,381 @@
+﻿@{
+    ViewData["Title"] = "Sistema de Relatórios Financeiros";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="text-center mb-4">Sistema de Relatórios Financeiros</h1>
+        </div>
+    </div>
+
+    <!-- Estatísticas Gerais -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Estatísticas Gerais</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="text-center">
+                                <h3 class="text-primary">@ViewBag.Statistics.TotalTransactions</h3>
+                                <p>Total de Transações</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="text-center">
+                                <h3 class="text-success">@ViewBag.Statistics.TotalAccounts</h3>
+                                <p>Total de Contas</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="text-info">@ViewBag.Statistics.TotalCategories</h3>
+                                <p>Total de Categorias</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-warning">R$ @String.Format("{0:N2}", ViewBag.Statistics.TotalBalance)</h3>
+                                <p>Saldo Total das Contas</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-danger">R$ @String.Format("{0:N2}", ViewBag.Statistics.AverageTransactionAmount)</h3>
+                                <p>Valor Médio por Transação</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top 10 Clientes -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Top 10 Clientes por Volume (Último Trimestre)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Volume Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var client in ViewBag.TopClients)
+                                {
+                                    <tr>
+                                        <td>@client.ClientName</td>
+                                        <td>R$ @String.Format("{0:N2}", client.TotalVolume)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saldos das Contas -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Saldos das Contas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Conta</th>
+                                    <th>Número</th>
+                                    <th>Saldo</th>
+                                    <th>Transações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var account in ViewBag.AccountBalances)
+                                {
+                                    <tr>
+                                        <td>@account.AccountName</td>
+                                        <td>@account.AccountNumber</td>
+                                        <td>R$ @String.Format("{0:N2}", account.Balance)</td>
+                                        <td>@account.TransactionCount</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros e Relatórios -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Filtros de Relatório</h5>
+                </div>
+                <div class="card-body">
+                    <form id="reportForm" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="startDate" class="form-label">Data Inicial</label>
+                            <input type="date" class="form-control" id="startDate">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="endDate" class="form-label">Data Final</label>
+                            <input type="date" class="form-control" id="endDate">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="categorySelect" class="form-label">Categoria</label>
+                            <select class="form-control" id="categorySelect">
+                                <option value="">Todas</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="accountSelect" class="form-label">Conta</label>
+                            <select class="form-control" id="accountSelect">
+                                <option value="">Todas</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="button" class="btn btn-primary" onclick="loadTransactions()">Gerar Relatório</button>
+                            <button type="button" class="btn btn-secondary" onclick="loadTransactionsByCategory()">Relatório por Categoria</button>
+                            <button type="button" class="btn btn-success" onclick="convertCurrency()">Converter Moeda</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resultados -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Resultados</h5>
+                </div>
+                <div class="card-body">
+                    <div id="resultsContainer">
+                        <p class="text-muted">Use os filtros acima para gerar relatórios.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Função para carregar transações filtradas
+        async function loadTransactions() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const categoryId = document.getElementById('categorySelect').value;
+            const accountId = document.getElementById('accountSelect').value;
+
+            let url = '/api/reports/transactions?';
+            if (startDate) url += `startDate=${startDate}&`;
+            if (endDate) url += `endDate=${endDate}&`;
+            if (categoryId) url += `categoryId=${categoryId}&`;
+            if (accountId) url += `accountId=${accountId}&`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                displayTransactions(data);
+            } catch (error) {
+                console.error('Erro ao carregar transações:', error);
+                document.getElementById('resultsContainer').innerHTML = '<p class="text-danger">Erro ao carregar dados.</p>';
+            }
+        }
+
+        // Função para carregar relatório por categoria
+        async function loadTransactionsByCategory() {
+            const startDate = document.getElementById('startDate').value || '2023-01-01';
+            const endDate = document.getElementById('endDate').value || new Date().toISOString().split('T')[0];
+
+            try {
+                const response = await fetch(`/api/reports/transactions-by-category?startDate=${startDate}&endDate=${endDate}`);
+                const data = await response.json();
+
+                displayCategoryReport(data);
+            } catch (error) {
+                console.error('Erro ao carregar relatório por categoria:', error);
+                document.getElementById('resultsContainer').innerHTML = '<p class="text-danger">Erro ao carregar dados.</p>';
+            }
+        }
+
+        // Função para converter moeda
+        async function convertCurrency() {
+            const amount = prompt('Digite o valor a ser convertido:');
+            if (!amount) return;
+
+            try {
+                const response = await fetch(`/api/reports/exchange-rate?from=USD&to=BRL&amount=${amount}`);
+                const data = await response.json();
+
+                document.getElementById('resultsContainer').innerHTML = `
+                    <div class="alert alert-success">
+                        <h6>Conversão de Moeda</h6>
+                        <p>Valor original (USD): $${data.OriginalAmount}</p>
+                        <p>Taxa de câmbio: ${data.ExchangeRate}</p>
+                        <p>Valor convertido (BRL): R$ ${data.ConvertedAmount.toFixed(2)}</p>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Erro ao converter moeda:', error);
+                document.getElementById('resultsContainer').innerHTML = '<p class="text-danger">Erro ao converter moeda.</p>';
+            }
+        }
+
+        // Função para exibir transações
+        function displayTransactions(transactions) {
+            if (transactions.length === 0) {
+                document.getElementById('resultsContainer').innerHTML = '<p class="text-muted">Nenhuma transação encontrada.</p>';
+                return;
+            }
+
+            let html = `
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Conta</th>
+                                <th>Categoria</th>
+                                <th>Descrição</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            transactions.forEach(transaction => {
+                html += `
+                    <tr>
+                        <td>${new Date(transaction.TransactionDate).toLocaleDateString('pt-BR')}</td>
+                        <td>${transaction.AccountName}</td>
+                        <td>${transaction.CategoryName}</td>
+                        <td>${transaction.Description}</td>
+                        <td class="${transaction.Amount >= 0 ? 'text-success' : 'text-danger'}">
+                            R$ ${transaction.Amount.toFixed(2)}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('resultsContainer').innerHTML = html;
+        }
+
+        // Função para exibir relatório por categoria
+        function displayCategoryReport(data) {
+            if (data.length === 0) {
+                document.getElementById('resultsContainer').innerHTML = '<p class="text-muted">Nenhum dado encontrado.</p>';
+                return;
+            }
+
+            let html = `
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Categoria</th>
+                                <th>Valor Total</th>
+                                <th>Número de Transações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            data.forEach(item => {
+                html += `
+                    <tr>
+                        <td>${item.CategoryName}</td>
+                        <td class="${item.TotalAmount >= 0 ? 'text-success' : 'text-danger'}">
+                            R$ ${item.TotalAmount.toFixed(2)}
+                        </td>
+                        <td>${item.TransactionCount}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('resultsContainer').innerHTML = html;
+        }
+
+        // Carregar opções de categoria e conta ao iniciar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCategories();
+            loadAccounts();
+        });
+
+        async function loadCategories() {
+            try {
+                // Simulação - em produção, buscar da API
+                const categories = [
+                    { id: 1, name: 'Alimentação' },
+                    { id: 2, name: 'Transporte' },
+                    { id: 3, name: 'Saúde' },
+                    { id: 4, name: 'Educação' },
+                    { id: 5, name: 'Entretenimento' }
+                ];
+
+                const select = document.getElementById('categorySelect');
+                categories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.id;
+                    option.textContent = cat.name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Erro ao carregar categorias:', error);
+            }
+        }
+
+        async function loadAccounts() {
+            try {
+                // Simulação - em produção, buscar da API
+                const accounts = [
+                    { id: 1, name: 'João Silva' },
+                    { id: 2, name: 'Maria Santos' },
+                    { id: 3, name: 'Pedro Oliveira' }
+                ];
+
+                const select = document.getElementById('accountSelect');
+                accounts.forEach(acc => {
+                    const option = document.createElement('option');
+                    option.value = acc.id;
+                    option.textContent = acc.name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Erro ao carregar contas:', error);
+            }
+        }
+    </script>
+}
